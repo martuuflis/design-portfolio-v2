@@ -95,7 +95,7 @@
       '<div class="hc-word hc-marta">Marta</div>'        +
     '</div>'                                             +
     '<div class="hc-phase2">'                            +
-      '<div class="hc-phrase">' + _t('curtain_phrase', 'a product designer who') + '</div>' +
+      '<div class="hc-phrase">' + _t('curtain_phrase', 'a senior product designer who') + '</div>' +
       '<div class="hc-roller-wrap">'                     +
         '<span class="hc-rv">' + _t('curtain_w1', 'designs') + '</span>'  +
         '<span class="hc-rv">' + _t('curtain_w2', 'builds')  + '</span>'  +
