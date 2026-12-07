@@ -1,0 +1,414 @@
+/* ─── Editorial hero (Screens 1 & 2) ────────────────────────────────────── */
+
+/* ── Hide the original Framer hero so it doesn't double-render ── */
+.framer-9h7oje { display: none !important; }
+
+/* ── Shared tokens (re-use the values Framer already declares on body) ── */
+:root {
+  --hero-ink:  #232f34;
+  --hero-mute: #839ba6;
+  --hero-bg:   #fff;
+  --hero-ph:   #e3edf1;   /* photo placeholder */
+  --hero-easing: cubic-bezier(.16, 1, .3, 1);
+}
+
+
+/* ══════════════════════════════════════════════════════════════════
+   SCREEN 1 — editorial full-viewport hero
+   ══════════════════════════════════════════════════════════════════ */
+
+.hero-s1 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: auto 1fr auto auto;
+  grid-template-areas:
+    "hello   photo"
+    "spacer  photo"
+    "names   photo"
+    "tagline photo";
+  min-height: 100svh;
+  padding: clamp(1.75rem, 4vw, 4.5rem);
+  gap: 0 clamp(1.5rem, 3vw, 4rem);
+  position: relative;
+  box-sizing: border-box;
+}
+
+/* ── left column ── */
+.hero-hello {
+  grid-area: hello;
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 700;
+  font-size: clamp(2.75rem, 8vw, 9rem);
+  line-height: .92;
+  letter-spacing: -.03em;
+  color: var(--hero-ink);
+  margin: 0;
+  align-self: start;
+}
+
+.hero-spacer {
+  grid-area: spacer;
+}
+
+.hero-name-block {
+  grid-area: names;
+  align-self: end;
+}
+
+.hero-meet {
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 700;
+  font-size: clamp(2.25rem, 6.5vw, 7.5rem);
+  line-height: .92;
+  letter-spacing: -.03em;
+  color: var(--hero-mute);
+  margin: 0;
+}
+
+.hero-name {
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 700;
+  font-size: clamp(3.5rem, 10vw, 11rem);
+  line-height: .88;
+  letter-spacing: -.04em;
+  color: var(--hero-ink);
+  margin: 0;
+}
+
+.hero-tagline {
+  grid-area: tagline;
+  font-family: 'DM Mono', monospace;
+  font-size: clamp(0.7rem, 1.1vw, 0.9375rem);
+  line-height: 1.6;
+  color: var(--hero-mute);
+  margin: clamp(.75rem, 2vw, 1.5rem) 0 0;
+  letter-spacing: .01em;
+  max-width: 36ch;
+}
+
+/* ── right column — photo ── */
+.hero-photo-col {
+  grid-area: photo;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.hero-photo-wrap {
+  flex: 1;
+  border-radius: clamp(8px, 1.5vw, 20px);
+  background-color: var(--hero-ph);
+  overflow: hidden;
+  position: relative;
+}
+
+/* ── scroll hint ── */
+.hero-scroll {
+  position: absolute;
+  bottom: clamp(1.25rem, 2.5vw, 2.5rem);
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .4rem;
+  color: var(--hero-mute);
+  text-decoration: none;
+}
+
+.hero-scroll-line {
+  display: block;
+  width: 1px;
+  height: clamp(2rem, 4vw, 3.5rem);
+  background: currentColor;
+  transform-origin: top center;
+  animation: scroll-pulse 2s ease-in-out infinite;
+}
+
+@keyframes scroll-pulse {
+  0%, 100% { opacity: .25; transform: scaleY(1); }
+  50%       { opacity: .7;  transform: scaleY(.6) translateY(40%); }
+}
+
+.hero-scroll-label {
+  font-family: 'DM Mono', monospace;
+  font-size: .625rem;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+
+/* ══════════════════════════════════════════════════════════════════
+   SCREEN 2 — centered text reveal
+   ══════════════════════════════════════════════════════════════════ */
+
+.hero-s2 {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: clamp(3rem, 8vw, 8rem) clamp(1.5rem, 6vw, 10rem);
+  text-align: center;
+  max-width: 1100px;
+  margin: 0 auto;
+  box-sizing: border-box;
+}
+
+.hero-s2-quote {
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 700;
+  font-size: clamp(1.5rem, 3.5vw, 3rem);
+  line-height: 1.15;
+  letter-spacing: -.025em;
+  color: var(--hero-ink);
+  margin: 0 0 clamp(1.5rem, 3vw, 2.5rem);
+  quotes: none;
+}
+
+.hero-s2-bio {
+  font-family: 'DM Sans', sans-serif;
+  font-size: clamp(.9375rem, 1.4vw, 1.1875rem);
+  line-height: 1.65;
+  color: var(--hero-mute);
+  max-width: 60ch;
+  margin: 0;
+}
+
+
+/* ══════════════════════════════════════════════════════════════════
+   ENTRY ANIMATIONS — Screen 1
+   ══════════════════════════════════════════════════════════════════ */
+
+/* hidden state before .hero-ready fires */
+.hero-s1 [data-h] {
+  opacity: 0;
+  transform: translateY(28px);
+  transition:
+    opacity  .7s var(--hero-easing) var(--hero-delay, 0s),
+    transform .7s var(--hero-easing) var(--hero-delay, 0s);
+}
+
+.hero-s1.hero-ready [data-h] {
+  opacity: 1;
+  transform: none;
+}
+
+/* photo: clip-path reveal instead of translateY */
+.hero-s1 [data-h="photo"] {
+  transform: none;
+  clip-path: inset(8% 8% 8% 8% round 20px);
+  transition:
+    opacity  .6s var(--hero-easing) var(--hero-delay, 0s),
+    clip-path .9s var(--hero-easing) var(--hero-delay, 0s);
+}
+.hero-s1.hero-ready [data-h="photo"] {
+  clip-path: inset(0% 0% 0% 0% round 20px);
+}
+
+/* scroll hint fades in after everything else */
+.hero-scroll {
+  opacity: 0;
+  transition: opacity .6s ease var(--hero-delay, 1.2s);
+}
+.hero-s1.hero-ready .hero-scroll {
+  opacity: 1;
+}
+
+
+/* ══════════════════════════════════════════════════════════════════
+   SCROLL REVEAL — Screen 2
+   ══════════════════════════════════════════════════════════════════ */
+
+[data-reveal] {
+  opacity: 0;
+  transform: translateY(20px);
+  transition:
+    opacity  .75s var(--hero-easing) var(--hero-delay, 0s),
+    transform .75s var(--hero-easing) var(--hero-delay, 0s);
+}
+
+[data-reveal].is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+
+/* ══════════════════════════════════════════════════════════════════
+   MOBILE — single column
+   ══════════════════════════════════════════════════════════════════ */
+
+@media (max-width: 767px) {
+  .hero-s1 {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto auto auto auto auto;
+    grid-template-areas:
+      "hello"
+      "photo"
+      "names"
+      "tagline"
+      "spacer";
+    padding: clamp(1.25rem, 5vw, 2rem);
+    gap: 0;
+    min-height: 100svh;
+    justify-items: start;
+  }
+
+  .hero-hello {
+    margin-bottom: clamp(.75rem, 3vw, 1.25rem);
+  }
+
+  .hero-photo-col {
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    flex: none;
+    margin-bottom: clamp(.75rem, 3vw, 1.25rem);
+  }
+
+  .hero-name-block {
+    align-self: start;
+    margin-bottom: clamp(.5rem, 2vw, 1rem);
+  }
+
+  .hero-tagline {
+    margin-top: 0;
+  }
+
+  .hero-scroll {
+    display: none;
+  }
+
+  .hero-s2 {
+    text-align: left;
+    align-items: flex-start;
+  }
+}
+
+
+/* ══════════════════════════════════════════════════════════════════
+   REDUCED MOTION — everything visible from the start
+   ══════════════════════════════════════════════════════════════════ */
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-s1 [data-h],
+  .hero-s1 [data-h="photo"],
+  .hero-scroll,
+  [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+    clip-path: none !important;
+    transition: none !important;
+  }
+
+  .hero-scroll-line {
+    animation: none;
+    opacity: .4;
+  }
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   INTRO CURTAIN — two-phase overlay
+   Phase 1: Hello (pause) → meet (small) → Marta (immediately)
+   Phase 2: "a product designer who" + rolling designs/builds/ships
+   Then squishes left to reveal the editorial layout.
+   ══════════════════════════════════════════════════════════════════ */
+
+.hero-curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: var(--hero-bg, #fff);
+  background-image:
+    linear-gradient(rgba(0,0,0,.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,0,0,.07) 1px, transparent 1px);
+  background-size: 24px 24px;
+  transition: opacity 0.4s ease;
+  pointer-events: none;
+}
+
+.hero-curtain.hc-exit {
+  opacity: 0;
+}
+
+/* ── Phase containers — stacked, centered ── */
+.hc-phase1,
+.hc-phase2 {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.hc-phase2 { opacity: 0; }
+
+/* ── Phase 1: word-by-word reveal ── */
+.hc-word {
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 0.9;
+  user-select: none;
+  opacity: 0;
+  transform: translateY(0.35em);
+  transition: opacity 0.55s var(--hero-easing), transform 0.55s var(--hero-easing);
+}
+.hc-word.hc-in { opacity: 1; transform: none; }
+
+.hc-hello {
+  font-size: clamp(3rem, 9vw, 9rem);
+  color: var(--hero-ink);
+}
+.hc-meet {
+  font-size: clamp(2.5rem, 7.5vw, 7.5rem);
+  color: var(--hero-mute);
+  margin-bottom: 0.08em;
+}
+.hc-marta {
+  font-size: clamp(6rem, 17vw, 16rem);
+  color: var(--hero-ink);
+}
+
+/* ── Phase 2: phrase + roller at the same size ── */
+.hc-phase2 {
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 700;
+  font-size: clamp(2rem, 5.5vw, 5.5rem);
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+.hc-phrase {
+  color: var(--hero-ink);
+  margin-bottom: 0.08em;
+}
+
+/* Clip window for the rolling words */
+.hc-roller-wrap {
+  height: 1.1em;
+  overflow: hidden;
+  position: relative;
+  width: 100%;
+}
+
+.hc-rv {
+  position: absolute;
+  left: 0;
+  right: 0;
+  text-align: center;
+  line-height: 1;
+  color: var(--hero-ink);
+  white-space: nowrap;
+}
+
+
+/* ── Photo: transform + transition driven by JS inline styles ── */
+.hero-s1 [data-h="photo"],
+.hero-s1.hero-ready [data-h="photo"] {
+  opacity: 1 !important;
+  clip-path: none !important;
+}

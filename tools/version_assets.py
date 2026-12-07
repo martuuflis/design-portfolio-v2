@@ -8,7 +8,7 @@ so visitors get the new file instead of a cached old one:
 import glob, hashlib, os, re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-PAT = re.compile(r'(assets/(?:background|cursor|footer|process|stack|testimonials|intro|projects)\.(?:css|js))(?:\?v=\w+)?"')
+PAT = re.compile(r'(assets/(?:background|cursor|footer|hero|process|stack|testimonials|intro|projects)\.(?:css|js))(?:\?v=\w+)?"')
 
 
 def add(m):
