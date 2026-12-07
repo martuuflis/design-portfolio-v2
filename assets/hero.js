@@ -81,6 +81,10 @@
   var SPRING = 'cubic-bezier(.16,1,.3,1)';
   var SNAP   = 'cubic-bezier(0.4,0,1,1)';
 
+  /* Content overrides from admin tool */
+  var _c = JSON.parse(localStorage.getItem('pf_content') || '{}');
+  function _t(key, fallback) { return _c[key] !== undefined ? _c[key] : fallback; }
+
   var curtain = document.createElement('div');
   curtain.className = 'hero-curtain';
   curtain.setAttribute('aria-hidden', 'true');
@@ -91,11 +95,11 @@
       '<div class="hc-word hc-marta">Marta</div>'        +
     '</div>'                                             +
     '<div class="hc-phase2">'                            +
-      '<div class="hc-phrase">a product designer who</div>' +
+      '<div class="hc-phrase">' + _t('curtain_phrase', 'a product designer who') + '</div>' +
       '<div class="hc-roller-wrap">'                     +
-        '<span class="hc-rv">designs</span>'             +
-        '<span class="hc-rv">builds</span>'              +
-        '<span class="hc-rv">ships</span>'               +
+        '<span class="hc-rv">' + _t('curtain_w1', 'designs') + '</span>'  +
+        '<span class="hc-rv">' + _t('curtain_w2', 'builds')  + '</span>'  +
+        '<span class="hc-rv">' + _t('curtain_w3', 'ships')   + '</span>'  +
       '</div>'                                           +
     '</div>';
   document.body.appendChild(curtain);
