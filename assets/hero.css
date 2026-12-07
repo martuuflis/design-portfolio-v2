@@ -102,13 +102,25 @@
   position: relative;
 }
 
-.hero-photo-wrap img {
-  transition: transform 0.7s cubic-bezier(.16,1,.3,1);
+/* ── Tilt: live once curtain reveal settles ── */
+.hero-photo-wrap.hp-live {
   will-change: transform;
+  -webkit-mask-image: -webkit-radial-gradient(center, white, black);
+  mask-image: radial-gradient(circle, white, black);
+  isolation: isolate;
+  transform: var(--tilt, none) !important;
+  border-radius: clamp(8px, 1.5vw, 20px) !important;
+  overflow: hidden !important;
 }
 
-.hero-photo-wrap:hover img {
-  transform: scale(1.05);
+.hp-sheen {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(255,255,255,.38), rgba(255,255,255,0) 55%);
+  opacity: var(--glow, 0);
+  border-radius: inherit;
 }
 
 /* ── scroll hint ── */
