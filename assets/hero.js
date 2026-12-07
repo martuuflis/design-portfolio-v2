@@ -195,6 +195,12 @@
               scrollHint.style.opacity    = '1';
             }
           }, 800);
+
+          /* Clear inline transform so CSS hover can take over */
+          setTimeout(function () {
+            photo.style.transform  = '';
+            photo.style.transition = '';
+          }, 900);
         }, 1200);
       } else {
         /* Mobile: just rise */

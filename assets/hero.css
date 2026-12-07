@@ -102,6 +102,15 @@
   position: relative;
 }
 
+.hero-photo-wrap img {
+  transition: transform 0.7s cubic-bezier(.16,1,.3,1);
+  will-change: transform;
+}
+
+.hero-photo-wrap:hover img {
+  transform: scale(1.05);
+}
+
 /* ── scroll hint ── */
 .hero-scroll {
   position: absolute;
