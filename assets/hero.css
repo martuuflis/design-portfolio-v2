@@ -197,7 +197,7 @@
   font-family: 'DM Sans', sans-serif;
   font-size: clamp(.9375rem, 1.4vw, 1.1875rem);
   line-height: 1.65;
-  color: var(--hero-mute);
+  color: #3f5e6b; /* ~6:1 on white, same blue-grey family as --hero-mute */
   max-width: 46ch;
   margin: 0;
 }
