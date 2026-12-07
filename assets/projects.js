@@ -11,6 +11,7 @@
   if (!work) return;
   var cards = [].slice.call(work.querySelectorAll('a.framer-ksXN2'));
   if (!cards.length) return;
+  var workHeading = work.querySelector('.section-heading-wrap[data-reveal]');
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // The whole list used to appear as one block: hand it over to the per-card entrance.
@@ -92,11 +93,31 @@
   work.classList.add('pc-anim');
   var io = new IntersectionObserver(function (entries) {
     entries.forEach(function (e) {
-      if (e.isIntersecting) {
-        var card = e.target;
-        card.classList.add('pc-in'); io.unobserve(card);
-        // Once the entrance has played, hover uses its own quick timing (no delay).
+      if (!e.isIntersecting) return;
+      var card = e.target;
+      io.unobserve(card);
+
+      function reveal() {
+        card.classList.add('pc-in');
         setTimeout(function () { card.classList.add('pc-done'); }, 1800);
+      }
+
+      // First card: show heading briefly before revealing the card.
+      if (card === cards[0] && workHeading) {
+        if (workHeading.classList.contains('is-visible')) {
+          setTimeout(reveal, 400);
+        } else {
+          var mo = new MutationObserver(function (_, obs) {
+            if (workHeading.classList.contains('is-visible')) {
+              obs.disconnect();
+              setTimeout(reveal, 500);
+            }
+          });
+          mo.observe(workHeading, { attributes: true, attributeFilter: ['class'] });
+          if (workHeading.classList.contains('is-visible')) { mo.disconnect(); setTimeout(reveal, 500); }
+        }
+      } else {
+        reveal();
       }
     });
   }, simple()
