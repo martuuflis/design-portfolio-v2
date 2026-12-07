@@ -311,7 +311,7 @@
    ══════════════════════════════════════════════════════════════════ */
 
 .section-heading-wrap {
-  padding: clamp(1.5rem, 3vw, 2.5rem) clamp(1.75rem, 4vw, 4.5rem) clamp(0.75rem, 1.5vw, 1rem);
+  padding: clamp(4rem, 8vw, 7rem) clamp(1.75rem, 4vw, 4.5rem) clamp(0.75rem, 1.5vw, 1rem);
 }
 
 .section-heading {
