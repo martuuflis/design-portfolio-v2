@@ -307,6 +307,25 @@
 }
 
 /* ══════════════════════════════════════════════════════════════════
+   SECTION HEADINGS
+   ══════════════════════════════════════════════════════════════════ */
+
+.section-heading-wrap {
+  padding: clamp(3rem, 6vw, 6rem) clamp(1.75rem, 4vw, 4.5rem) clamp(1rem, 2vw, 1.5rem);
+}
+
+.section-heading {
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 700;
+  font-size: clamp(2rem, 5vw, 4.5rem);
+  letter-spacing: -0.03em;
+  line-height: 0.95;
+  color: var(--hero-ink);
+  margin: 0;
+}
+
+
+/* ══════════════════════════════════════════════════════════════════
    INTRO CURTAIN — two-phase overlay
    Phase 1: Hello (pause) → meet (small) → Marta (immediately)
    Phase 2: "a product designer who" + rolling designs/builds/ships
