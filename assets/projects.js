@@ -105,24 +105,24 @@
       // First card: show heading briefly before revealing the card.
       if (card === cards[0] && workHeading) {
         if (workHeading.classList.contains('is-visible')) {
-          setTimeout(reveal, 400);
+          setTimeout(reveal, 150);
         } else {
           var mo = new MutationObserver(function (_, obs) {
             if (workHeading.classList.contains('is-visible')) {
               obs.disconnect();
-              setTimeout(reveal, 500);
+              setTimeout(reveal, 200);
             }
           });
           mo.observe(workHeading, { attributes: true, attributeFilter: ['class'] });
-          if (workHeading.classList.contains('is-visible')) { mo.disconnect(); setTimeout(reveal, 500); }
+          if (workHeading.classList.contains('is-visible')) { mo.disconnect(); setTimeout(reveal, 200); }
         }
       } else {
         reveal();
       }
     });
   }, simple()
-    // Start as soon as a card enters, so the entrance is done before it sticks.
-    ? { rootMargin: '0px', threshold: 0 }
-    : { rootMargin: '0px 0px -12% 0px', threshold: 0.15 });
+    // Trigger before the card is fully on screen so the entrance plays as it arrives.
+    ? { rootMargin: '0px 0px 100px 0px', threshold: 0 }
+    : { rootMargin: '0px 0px 150px 0px', threshold: 0 });
   cards.forEach(function (c) { io.observe(c); });
 })();
