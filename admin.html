@@ -8,14 +8,15 @@
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
   :root {
-    --ink:  #232f34;
-    --mute: #839ba6;
-    --bg:   #f4f3ef;
-    --card: #fff;
+    --ink:    #232f34;
+    --mute:   #839ba6;
+    --bg:     #f4f3ef;
+    --card:   #fff;
     --border: #dde4e7;
     --accent: #232f34;
     --accent-h: #3d555e;
     --danger: #c0392b;
+    --success: #1a7a4a;
     --radius: 10px;
     --mono: 'DM Mono', 'Fira Mono', monospace;
     --sans: 'Space Grotesk', system-ui, sans-serif;
@@ -52,13 +53,19 @@
   }
   header .logo { font-weight: 700; font-size: 1rem; letter-spacing: -.02em; }
   header .logo span { color: var(--mute); font-weight: 400; }
-  .header-actions { display: flex; gap: .75rem; align-items: center; }
+  .header-actions { display: flex; gap: .6rem; align-items: center; }
 
   main { max-width: 760px; margin: 0 auto; padding: 2.5rem 1.5rem 6rem; }
 
+  .section-group-label {
+    font-size: .6875rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase;
+    color: var(--mute); padding: .5rem 0 .75rem; margin-top: 2rem;
+  }
+  .section-group-label:first-child { margin-top: 0; }
+
   .section-block {
     background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
-    margin-bottom: 1.5rem; overflow: hidden;
+    margin-bottom: 1.25rem; overflow: hidden;
   }
   .section-block h2 {
     font-size: .6875rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase;
@@ -82,13 +89,14 @@
   .field .hint { font-size: .75rem; color: var(--mute); margin-top: .3rem; }
 
   .roller-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: .75rem; }
+  .two-col { display: grid; grid-template-columns: 2fr 1fr; gap: .75rem; }
 
   /* ── Buttons ── */
   .btn {
     display: inline-flex; align-items: center; gap: .4rem;
     padding: .6rem 1.1rem; border-radius: 8px; font-size: .875rem; font-weight: 600;
     cursor: pointer; border: none; transition: background .15s, color .15s, opacity .15s;
-    font-family: var(--sans); text-decoration: none;
+    font-family: var(--sans); text-decoration: none; white-space: nowrap;
   }
   .btn-primary { background: var(--accent); color: #fff; }
   .btn-primary:hover { background: var(--accent-h); }
@@ -96,7 +104,10 @@
   .btn-ghost:hover { background: var(--bg); }
   .btn-danger { background: transparent; color: var(--danger); border: 1px solid #f0d0ce; }
   .btn-danger:hover { background: #fdf3f2; }
-  .btn:disabled { opacity: .45; cursor: default; }
+  .btn:disabled { opacity: .45; cursor: default; pointer-events: none; }
+
+  /* Push button special states */
+  #push-btn.pushing { opacity: .7; cursor: default; pointer-events: none; }
 
   /* ── Toast ── */
   #toast {
@@ -105,19 +116,16 @@
     font-size: .875rem; font-weight: 500; transition: transform .3s cubic-bezier(.16,1,.3,1);
     pointer-events: none; white-space: nowrap; z-index: 100;
   }
+  #toast.ok  { background: var(--success); }
+  #toast.err { background: var(--danger); }
   #toast.show { transform: translateX(-50%) translateY(0); }
-
-  /* ── Preview bar ── */
-  .preview-link {
-    font-size: .8rem; color: var(--mute); text-decoration: none;
-    display: inline-flex; align-items: center; gap: .3rem;
-  }
-  .preview-link:hover { color: var(--ink); }
 
   @media (max-width: 600px) {
     header { padding: .875rem 1rem; }
     main { padding: 1.5rem 1rem 5rem; }
     .roller-row { grid-template-columns: 1fr; }
+    .two-col    { grid-template-columns: 1fr; }
+    .header-actions .btn span { display: none; }
   }
 </style>
 </head>
@@ -137,15 +145,17 @@
 <!-- ── Admin ── -->
 <div id="admin-screen">
   <header>
-    <span class="logo">Portfolio Admin <span>/ senior version</span></span>
+    <span class="logo">Portfolio Admin <span>/ editor</span></span>
     <div class="header-actions">
-      <a id="preview-btn" href="../index.html" target="_blank" class="btn btn-ghost">Preview ↗</a>
-      <button class="btn btn-primary" onclick="saveAll()">Save &amp; preview</button>
-      <button class="btn btn-danger" onclick="resetAll()">Reset</button>
+      <button class="btn btn-ghost" onclick="previewSite()">Preview <span>↗</span></button>
+      <button class="btn btn-primary" id="push-btn" onclick="pushToMain()">Push to main</button>
+      <button class="btn btn-danger" onclick="refreshAll()">Refresh</button>
     </div>
   </header>
 
   <main>
+
+    <div class="section-group-label">Homepage</div>
 
     <!-- Hero tagline -->
     <div class="section-block">
@@ -164,8 +174,9 @@
       <h2>Intro curtain</h2>
       <div class="fields">
         <div class="field">
-          <label>Phrase ("a product designer who")</label>
+          <label>Opening phrase</label>
           <input type="text" id="f-curtain_phrase">
+          <p class="hint">The line before the rolling words, e.g. "a senior product designer who".</p>
         </div>
         <div class="field">
           <label>Rolling words</label>
@@ -206,14 +217,94 @@
       </div>
     </div>
 
-    <!-- Password -->
+    <div class="section-group-label">Projects</div>
+
+    <!-- Project: Mundimoto Website -->
+    <div class="section-block">
+      <h2>Mundimoto — website</h2>
+      <div class="fields">
+        <div class="field">
+          <label>Title</label>
+          <input type="text" id="f-proj-mundimoto-website-title">
+        </div>
+        <div class="field">
+          <label>Description</label>
+          <textarea id="f-proj-mundimoto-website-desc" rows="2"></textarea>
+        </div>
+        <div class="field">
+          <label>Role / disciplines</label>
+          <input type="text" id="f-proj-mundimoto-website-role">
+        </div>
+      </div>
+    </div>
+
+    <!-- Project: Positive EBIDTA -->
+    <div class="section-block">
+      <h2>Positive EBIDTA</h2>
+      <div class="fields">
+        <div class="field">
+          <label>Title</label>
+          <input type="text" id="f-proj-positive-ebidta-title">
+        </div>
+        <div class="field">
+          <label>Description</label>
+          <textarea id="f-proj-positive-ebidta-desc" rows="2"></textarea>
+        </div>
+        <div class="field">
+          <label>Role / disciplines</label>
+          <input type="text" id="f-proj-positive-ebidta-role">
+        </div>
+      </div>
+    </div>
+
+    <!-- Project: Why second-hand motorbikes? -->
+    <div class="section-block">
+      <h2>Why second-hand motorbikes?</h2>
+      <div class="fields">
+        <div class="field">
+          <label>Title</label>
+          <input type="text" id="f-proj-why-second-hand-motorbikes-title">
+        </div>
+        <div class="field">
+          <label>Description</label>
+          <textarea id="f-proj-why-second-hand-motorbikes-desc" rows="2"></textarea>
+        </div>
+        <div class="field">
+          <label>Role / disciplines</label>
+          <input type="text" id="f-proj-why-second-hand-motorbikes-role">
+        </div>
+      </div>
+    </div>
+
+    <!-- Project: Design for teachers -->
+    <div class="section-block">
+      <h2>Design for teachers</h2>
+      <div class="fields">
+        <div class="field">
+          <label>Title</label>
+          <input type="text" id="f-proj-design-for-teachers-title">
+        </div>
+        <div class="field">
+          <label>Description</label>
+          <textarea id="f-proj-design-for-teachers-desc" rows="2"></textarea>
+        </div>
+        <div class="field">
+          <label>Role / disciplines</label>
+          <input type="text" id="f-proj-design-for-teachers-role">
+        </div>
+      </div>
+    </div>
+
+    <div class="section-group-label">Admin</div>
+
+    <!-- Admin password -->
     <div class="section-block">
       <h2>Admin password</h2>
       <div class="fields">
         <div class="field">
           <label>New password</label>
           <input type="text" id="f-new-pwd" placeholder="Leave blank to keep current">
-          <p class="hint">Stored locally in this browser. You'll need to set it on each device.</p>
+          <p class="hint">Stored in this browser only. Set it on each device you use.</p>
         </div>
         <button class="btn btn-ghost" style="align-self:flex-start" onclick="changePwd()">Update password</button>
       </div>
@@ -227,26 +318,54 @@
 <script>
   /* ── Storage keys ── */
   var CONTENT_KEY = 'pf_content';
+  var PROJ_KEY    = 'pf_proj';
   var PWD_KEY     = 'pf_admin_pwd';
-  var DEFAULT_PWD = 'marta';
+  var DEFAULT_PWD = 'martaisthekey';
 
-  /* ── Defaults (must match index.html / hero.js) ── */
+  /* ── Homepage defaults ── */
   var DEFAULTS = {
-    tagline:       '— a senior product designer who designs, builds and ships.',
-    curtain_phrase:'a senior product designer who',
-    curtain_w1:    'designs',
-    curtain_w2:    'builds',
-    curtain_w3:    'ships',
-    quote:         'I turn complex, multi-stakeholder problems into simple experiences that ship on time.',
-    bio:           'I’ve spent 8 years designing products at startups and at scale, most recently Scan &amp; Go in Lidl Plus. I’m at my best in messy problems where engineering, legal, product and business all have a say, and someone needs to find the common ground. I also teach UI design and AI tools at Nuclio Digital School, where I was named Best Instructor of the 2024/25 cohort.',
-    work_heading:  'Work I’m proud of'
+    tagline:        '— a senior product designer who designs, builds and ships.',
+    curtain_phrase: 'a senior product designer who',
+    curtain_w1:     'designs',
+    curtain_w2:     'builds',
+    curtain_w3:     'ships',
+    quote:          'I turn complex, multi-stakeholder problems into simple experiences that ship on time.',
+    bio:            'I\'ve spent 8 years designing products at startups and at scale, most recently Scan & Go in Lidl Plus. I\'m at my best in messy problems where engineering, legal, product and business all have a say, and someone needs to find the common ground. I also teach UI design and AI tools at Nuclio Digital School, where I was named Best Instructor of the 2024/25 cohort.',
+    work_heading:   'Work I’m proud of'
   };
 
-  /* ── Field map: id suffix → content key ── */
-  var FIELDS = [
-    'tagline','curtain_phrase','curtain_w1','curtain_w2','curtain_w3',
-    'quote','bio','work_heading'
-  ];
+  /* ── Project defaults ── */
+  /* PROJ_DEFAULTS_START */
+  var PROJ_DEFAULTS = {
+    'mundimoto-website': {
+      title: "Creating an e-commerce to find the right second-hand motorbike",
+      desc:  "Contributing to the international expansion of Europe's largest motorcycle purchase and sale dealer by optimizing the sales funnel and boosting organic sales.",
+      role:  "Product Strategy / Research / Product Design"
+    },
+    'positive-ebidta': {
+      title: "Looking for positive EBIDTA",
+      desc:  "Strategy exploration to increase the Return Of Investment (ROI) per sold motorbike.",
+      role:  "Product Strategy"
+    },
+    'why-second-hand-motorbikes': {
+      title: "Why do they buy second hand motorbiles?",
+      desc:  "Uncovering insights about second hand motorbike customers",
+      role:  "UX Research"
+    },
+    'design-for-teachers': {
+      title: "A tool for teachers to track students progress",
+      desc:  "Enhancing the learning experiemce of 300.000 students and 6.000 teachers all over the world through effective product design.",
+      role:  "Research / User Experience / Interface Design"
+    }
+  };
+  /* PROJ_DEFAULTS_END */
+
+  /* ── Homepage field IDs ── */
+  var FIELDS = ['tagline','curtain_phrase','curtain_w1','curtain_w2','curtain_w3','quote','bio','work_heading'];
+
+  /* ── Project slugs ── */
+  var PROJ_SLUGS = ['mundimoto-website','positive-ebidta','why-second-hand-motorbikes','design-for-teachers'];
+  var PROJ_FIELDS = ['title','desc','role'];
 
   /* ── Login ── */
   function getPassword() {
@@ -277,28 +396,101 @@
       var el = document.getElementById('f-' + key);
       if (el) el.value = saved[key] !== undefined ? saved[key] : DEFAULTS[key];
     });
+
+    var savedProj = JSON.parse(localStorage.getItem(PROJ_KEY) || '{}');
+    PROJ_SLUGS.forEach(function(slug) {
+      var projData = savedProj[slug] || {};
+      var def = PROJ_DEFAULTS[slug] || {};
+      PROJ_FIELDS.forEach(function(field) {
+        var id = 'f-proj-' + slug + '-' + field;
+        var el = document.getElementById(id);
+        if (el) el.value = projData[field] !== undefined ? projData[field] : (def[field] || '');
+      });
+    });
   }
 
-  /* ── Save all fields ── */
-  function saveAll() {
+  /* ── Collect current values ── */
+  function getContent() {
     var data = {};
     FIELDS.forEach(function(key) {
       var el = document.getElementById('f-' + key);
       if (el) data[key] = el.value;
     });
-    localStorage.setItem(CONTENT_KEY, JSON.stringify(data));
-    toast('Saved! Open the preview to see changes.');
-    setTimeout(function() {
-      window.open('index.html', '_blank');
-    }, 400);
+    return data;
   }
 
-  /* ── Reset to defaults ── */
-  function resetAll() {
-    if (!confirm('Reset all text to defaults?')) return;
+  function getProj() {
+    var proj = {};
+    PROJ_SLUGS.forEach(function(slug) {
+      proj[slug] = {};
+      PROJ_FIELDS.forEach(function(field) {
+        var id = 'f-proj-' + slug + '-' + field;
+        var el = document.getElementById(id);
+        if (el) proj[slug][field] = el.value;
+      });
+    });
+    return proj;
+  }
+
+  /* ── Save to localStorage only ── */
+  function saveLocally() {
+    localStorage.setItem(CONTENT_KEY, JSON.stringify(getContent()));
+    localStorage.setItem(PROJ_KEY,    JSON.stringify(getProj()));
+  }
+
+  /* ── Preview: save + open site ── */
+  function previewSite() {
+    saveLocally();
+    window.open('index.html', '_blank');
+  }
+
+  /* ── Push to main: bake into files + git push ── */
+  function pushToMain() {
+    saveLocally();
+
+    var btn = document.getElementById('push-btn');
+    btn.textContent = 'Pushing…';
+    btn.classList.add('pushing');
+
+    var payload = { content: getContent(), proj: getProj() };
+
+    fetch('/admin-push', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    })
+    .then(function(r) {
+      return r.json().then(function(j) {
+        if (!r.ok || !j.ok) throw new Error(j.error || ('HTTP ' + r.status));
+        return j;
+      });
+    })
+    .then(function() {
+      toast('Pushed to GitHub!', 'ok');
+      /* Defaults are now baked in — clear localStorage */
+      localStorage.removeItem(CONTENT_KEY);
+      localStorage.removeItem(PROJ_KEY);
+      loadFields();
+    })
+    .catch(function(err) {
+      var msg = err.message || String(err);
+      if (msg.indexOf('Failed to fetch') !== -1 || msg.indexOf('NetworkError') !== -1) {
+        msg = 'Start tools/serve.py first to enable push.';
+      }
+      toast('Push failed — ' + msg, 'err');
+    })
+    .finally(function() {
+      btn.textContent = 'Push to main';
+      btn.classList.remove('pushing');
+    });
+  }
+
+  /* ── Refresh: revert to last-pushed defaults ── */
+  function refreshAll() {
     localStorage.removeItem(CONTENT_KEY);
+    localStorage.removeItem(PROJ_KEY);
     loadFields();
-    toast('Reset to defaults.');
+    toast('Reverted to last pushed content.');
   }
 
   /* ── Change password ── */
@@ -311,15 +503,14 @@
   }
 
   /* ── Toast ── */
-  function toast(msg) {
+  function toast(msg, type) {
     var el = document.getElementById('toast');
     el.textContent = msg;
+    el.className = type ? type : '';
     el.classList.add('show');
-    setTimeout(function() { el.classList.remove('show'); }, 2800);
+    clearTimeout(el._t);
+    el._t = setTimeout(function() { el.classList.remove('show'); }, 3200);
   }
-
-  /* ── Set preview link to main site root ── */
-  document.getElementById('preview-btn').href = 'index.html';
 </script>
 </body>
 </html>
