@@ -291,6 +291,8 @@
    ══════════════════════════════════════════════════════════════════ */
 
 @media (max-width: 767px) {
+  .hero-s2-bio { font-size: 1.125rem; } /* 18px — matches project card descriptions */
+
   .hero-s1 {
     grid-template-columns: 1fr;
     grid-template-rows: auto auto auto auto auto;
