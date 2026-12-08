@@ -245,6 +245,14 @@
     sheen.className = 'hp-sheen';
     photo.appendChild(sheen);
 
+    /* Back of the card: shown once the card has turned past 90°. Drop the
+       file at assets/hero-back.jpg; without it the mirrored front is shown. */
+    var back = new Image();
+    back.className = 'hp-back'; back.alt = ''; back.draggable = false;
+    back.onload = function () { photo.insertBefore(back, sheen); hasBack = true; };
+    back.src = 'assets/hero-back.jpg';
+    var hasBack = false, flipped = false;
+
     var fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
     var tx = 0, ty = 0, tg = 0;
     var x  = 0, y  = 0, g  = 0, sc = 0, tsc = 0;
@@ -274,6 +282,8 @@
         if (Math.abs(spinT - spin) < 0.1 && Math.abs(spinV) < 0.002) { spin = spinT = Math.round(spinT / 360) * 360; spinV = 0; spinning = false; }
       }
       var rx = -y * 9 + sc, ry = x * 12 + spin;
+      var f = hasBack && Math.cos(ry * Math.PI / 180) < 0;
+      if (f !== flipped) { flipped = f; photo.classList.toggle('hp-flipped', f); }
       photo.style.setProperty('--tilt',
         'perspective(900px) rotateX(' + rx.toFixed(2) + 'deg) rotateY(' + ry.toFixed(2) + 'deg) scale(' + (1 + 0.025 * g).toFixed(4) + ')');
       photo.style.boxShadow =

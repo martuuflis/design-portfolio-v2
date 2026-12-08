@@ -113,6 +113,15 @@
   overflow: hidden !important;
 }
 
+.hp-back {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: cover; object-position: 50% 30%;
+  transform: scaleX(-1);              /* card is mirrored at 180° → un-mirror */
+  visibility: hidden;
+}
+.hero-photo-wrap.hp-flipped .hp-back { visibility: visible; }
+.hero-photo-wrap.hp-flipped > img:not(.hp-back) { visibility: hidden; }
+
 .hp-sheen {
   position: absolute;
   inset: 0;
