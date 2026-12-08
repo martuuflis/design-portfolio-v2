@@ -208,6 +208,13 @@
         /* Mobile: just rise */
         photo.style.transition = 'transform 0.9s ' + SPRING;
         photo.style.transform  = 'translateY(0)';
+        /* Once risen, make the card spinnable */
+        setTimeout(function () {
+          photo.style.transform  = '';
+          photo.style.transition = '';
+          var wrap = photo.querySelector('.hero-photo-wrap');
+          if (wrap) { wrap.classList.add('hp-live'); tilt(wrap); }
+        }, 950);
       }
     }
 
@@ -242,6 +249,9 @@
     var tx = 0, ty = 0, tg = 0;
     var x  = 0, y  = 0, g  = 0, sc = 0, tsc = 0;
     var touching = false, gyro = false, base = null;
+    /* Mobile spin: horizontal drag rotates the card around its Y axis, with
+       inertia, then a spring settles it face-forward (nearest 360°). */
+    var spin = 0, spinV = 0, spinT = 0, dragging = false, spinning = false;
 
     function clampS(v) { return v < -1 ? -1 : v > 1 ? 1 : v; }
     function fromPoint(cx, cy) {
@@ -257,7 +267,13 @@
       var dt = last ? Math.min(now - last, 100) : 16; last = now;
       var a = 1 - Math.exp(-dt / 140);
       x += (tx - x) * a; y += (ty - y) * a; g += (tg - g) * a; sc += (tsc - sc) * a;
-      var rx = -y * 9 + sc, ry = x * 12;
+      if (!dragging && spinning) {
+        var d = Math.min(dt, 32);
+        spinV += ((spinT - spin) * 0.0001 - spinV * 0.013) * d;
+        spin  += spinV * d;
+        if (Math.abs(spinT - spin) < 0.1 && Math.abs(spinV) < 0.002) { spin = spinT = Math.round(spinT / 360) * 360; spinV = 0; spinning = false; }
+      }
+      var rx = -y * 9 + sc, ry = x * 12 + spin;
       photo.style.setProperty('--tilt',
         'perspective(900px) rotateX(' + rx.toFixed(2) + 'deg) rotateY(' + ry.toFixed(2) + 'deg) scale(' + (1 + 0.025 * g).toFixed(4) + ')');
       photo.style.boxShadow =
@@ -265,7 +281,7 @@
       sheen.style.setProperty('--mx',   ((x + 1) * 50).toFixed(1) + '%');
       sheen.style.setProperty('--my',   ((y + 1) * 50).toFixed(1) + '%');
       sheen.style.setProperty('--glow', g.toFixed(3));
-      var moving = Math.abs(tx - x) + Math.abs(ty - y) + Math.abs(tg - g) + Math.abs(tsc - sc) > 0.002;
+      var moving = Math.abs(tx - x) + Math.abs(ty - y) + Math.abs(tg - g) + Math.abs(tsc - sc) > 0.002 || dragging || spinning;
       if (moving) kick(); else last = 0;
     }
     function kick() {
@@ -298,11 +314,37 @@
       return;
     }
 
-    photo.addEventListener('touchstart', function (e) { touching = true; var t0 = e.touches[0]; fromPoint(t0.clientX, t0.clientY); tg = 1; kick(); }, { passive: true });
-    photo.addEventListener('touchmove',  function (e) { var t0 = e.touches[0]; fromPoint(t0.clientX, t0.clientY); kick(); }, { passive: true });
-    function release() { touching = false; if (!gyro) { tx = ty = 0; } tg = gyro ? 0.5 : 0; kick(); }
-    photo.addEventListener('touchend',   release, { passive: true });
-    photo.addEventListener('touchcancel', release, { passive: true });
+    photo.style.touchAction = 'pan-y';          /* vertical scroll stays native */
+    photo.style.webkitUserSelect = photo.style.userSelect = 'none';
+    var img = photo.querySelector('img'); if (img) img.draggable = false;
+
+    var pid = null, lastX = 0, lastT = 0;
+    photo.addEventListener('pointerdown', function (e) {
+      if (e.pointerType === 'mouse') return;
+      pid = e.pointerId; dragging = true; touching = true; spinning = false; spinV = 0;
+      lastX = e.clientX; lastT = e.timeStamp; tg = 1; kick();
+      try { photo.setPointerCapture(pid); } catch (_) {}
+    });
+    photo.addEventListener('pointermove', function (e) {
+      if (e.pointerId !== pid || !dragging) return;
+      var dx = e.clientX - lastX, dtm = Math.max(e.timeStamp - lastT, 1);
+      spin += dx * 0.9;
+      spinV = 0.8 * spinV + 0.2 * (dx * 0.9 / dtm);
+      lastX = e.clientX; lastT = e.timeStamp; kick();
+    });
+    function release(e) {
+      if (e && e.pointerId !== pid) return;
+      if (!dragging) return;
+      dragging = false; touching = false; pid = null;
+      if (e && e.timeStamp - lastT > 80) spinV = 0;   /* paused before lifting → no flick */
+      spinV = Math.max(-1.5, Math.min(1.5, spinV));
+      spinT = Math.round((spin + spinV * 350) / 360) * 360;
+      spinning = true; last = 0;
+      if (!gyro) { tx = ty = 0; }
+      tg = gyro ? 0.5 : 0; kick();
+    }
+    photo.addEventListener('pointerup', release);
+    photo.addEventListener('pointercancel', release);
 
     if (window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission !== 'function') {
       window.addEventListener('deviceorientation', function (e) {
